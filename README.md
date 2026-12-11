@@ -74,7 +74,7 @@ Berikut adalah linimasa pengembangan proyek GameVault yang direkonstruksi secara
 * **Sistem Autentikasi Backend & Repositori** ( `ee0ed05` , `c9b3976` , `849571f` ): Pembuatan DTO & model `AuthModel`, `AuthRepository`, `AuthViewModel`, serta antarmuka `LoginScreen` dan `RegisterScreen`.
 * **Detail Game Responsif & Multi-Filter Explore** ( `849571f` , `f02771e` , `cfb480f` ): Pembuatan `GameDetailViewModel`, layar `GameDetailScreen` dengan galeri screenshot responsif ( `HorizontalPager` + `AsyncImage` ), serta fitur multi-filter dan pencarian ter-debounce pada katalog game.
 
-### 🗓️ Minggu 12 - 13 (3 - 10 Desember 2026) — *Digabung / Dilompat*
+### 🗓️ Minggu 12 - 13 (11 Desember 2026) — *Digabung / Dilompat*
 * **Fix Dependensi DataStore & Manajemen Sesi** ( `2662f55` ): Penambahan dependensi DataStore Preferences pada `libs.versions.toml` dan `build.gradle.kts` serta perbaikan manajemen sesi token.
 * **Integrasi Autentikasi JWT & System RBAC** ( `0e6db30` ): Implementasi `SessionManager`, `AuthApiService`, repositori autentikasi backend, serta antarmuka `AuthScreens.kt` dengan pembedaan badge & hak akses role `ADMIN` vs `USER`.
 * **Modul Curated Collections Backend REST API** ( `a047c26` ): Pembuatan `CollectionRepository`, `CollectionViewModel`, dan `CollectionsScreen` untuk pengelolaan koleksi game terkurasi dari PostgreSQL (CREATE, READ, UPDATE, DELETE collection & collection_games relation untuk Admin).

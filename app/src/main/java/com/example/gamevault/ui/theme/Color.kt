@@ -10,7 +10,6 @@ val VaultSurfaceHigh = Color(0xFF242D42)
 val VaultOutline = Color(0xFF2D3748)
 val VaultOutlineVariant = Color(0xFF1F2736)
 
-
 // Primary & Secondary Neon Accents
 val NeonCyan = Color(0xFF00E5FF)
 val NeonCyanDark = Color(0xFF00B8D4)

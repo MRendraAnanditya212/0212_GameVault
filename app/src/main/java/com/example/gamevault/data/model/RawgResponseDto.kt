@@ -2,9 +2,6 @@ package com.example.gamevault.data.model
 
 import com.google.gson.annotations.SerializedName
 
-typealias RawgGamesResponse = RawgListResponse<GameDto>
-typealias ScreenshotResponse = RawgListResponse<ScreenshotDto>
-
 data class RawgListResponse<T>(
     @SerializedName("count") val count: Int = 0,
     @SerializedName("next") val next: String? = null,

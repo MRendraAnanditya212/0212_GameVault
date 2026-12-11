@@ -98,5 +98,4 @@ val GameVaultTypography = Typography(
         lineHeight = 14.sp,
         letterSpacing = 0.4.sp
     )
-
 )

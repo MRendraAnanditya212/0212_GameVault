@@ -11,6 +11,8 @@ import com.example.gamevault.data.model.PlatformWrapperDto
 import com.example.gamevault.data.model.toDomain
 import com.example.gamevault.data.repository.GameRepository
 import com.example.gamevault.ui.explore.ExploreCategory
+import com.example.gamevault.ui.explore.ExploreGenreFilter
+import com.example.gamevault.ui.explore.ExplorePlatformFilter
 import com.example.gamevault.ui.explore.ExploreViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -182,6 +184,33 @@ class ExploreViewModelTest {
         assertEquals(1, viewModel.uiState.value.games.size)
     }
 
+    @Test
+    fun `multi-filter selection passes genre and platform to repository`() = runTest(testDispatcher) {
+        val fakeRepo = FakeGameRepository(
+            pages = mapOf(
+                1 to Result.success(
+                    GamePageResult(
+                        games = listOf(sampleGame(77, "Baldur's Gate 3")),
+                        totalCount = 1,
+                        hasNextPage = false
+                    )
+                )
+            )
+        )
+
+        val viewModel = ExploreViewModel(repository = fakeRepo)
+        advanceUntilIdle()
+
+        viewModel.onGenreSelected(ExploreGenreFilter.RPG)
+        advanceUntilIdle()
+        assertEquals("role-playing-games-rpg", fakeRepo.lastGenres)
+
+        viewModel.onPlatformSelected(ExplorePlatformFilter.PC)
+        advanceUntilIdle()
+        assertEquals("1", fakeRepo.lastPlatforms)
+        assertTrue(viewModel.uiState.value.hasActiveFilters)
+    }
+
     private fun sampleGame(id: Int, name: String) = GameItem(
         id = id,
         slug = name.lowercase().replace(" ", "-"),
@@ -202,6 +231,8 @@ class ExploreViewModelTest {
     ) : GameRepository {
         var lastSearch: String? = null
         var lastOrdering: String? = null
+        var lastGenres: String? = null
+        var lastPlatforms: String? = null
 
         override suspend fun getGames(
             page: Int,
@@ -214,6 +245,8 @@ class ExploreViewModelTest {
         ): Result<GamePageResult> {
             lastSearch = search
             lastOrdering = ordering
+            lastGenres = genres
+            lastPlatforms = parentPlatforms
             return pages[page] ?: Result.success(GamePageResult(emptyList(), 0, false))
         }
 

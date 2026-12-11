@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GameVault</string>
-
     <string name="nav_explore">Explore</string>
     <string name="nav_collections">Collections</string>
     <string name="nav_wishlist">Wishlist</string>

@@ -14,6 +14,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 sealed class Screen(val route: String) {
     data object Explore : Screen("explore")
     data object Collections : Screen("collections")
+    data object Reviews : Screen("reviews/{gameId}?gameTitle={gameTitle}") {
+        const val ARG_GAME_ID = "gameId"
+        const val ARG_GAME_TITLE = "gameTitle"
+        fun createRoute(gameId: Int, gameTitle: String): String =
+            "reviews/$gameId?gameTitle=${android.net.Uri.encode(gameTitle)}"
+    }
     data object Wishlist : Screen("wishlist")
     data object Profile : Screen("profile")
     data object Login : Screen("login")

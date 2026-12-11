@@ -1,7 +1,13 @@
 package com.example.gamevault.core.network
 
-import android.content.Context
-import com.example.gamevault.core.local.TokenManager
+import com.example.gamevault.BuildConfig
+import com.example.gamevault.core.auth.AuthInterceptor
+import com.example.gamevault.core.auth.SessionManager
+import com.example.gamevault.core.auth.TokenAuthenticator
+import com.example.gamevault.data.auth.BackendApiService
+import com.example.gamevault.data.collection.CollectionApiService
+import com.example.gamevault.data.review.ReviewApiService
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -9,72 +15,89 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    private const val RAWG_BASE_URL = "https://api.rawg.io/api/"
-    private const val BACKEND_BASE_URL = "http://10.0.2.2:5000/api/v1/"
+
+    private const val TIMEOUT_SECONDS = 20L
+
+    private val rawgApiKeyInterceptor = Interceptor { chain ->
+        val originalRequest = chain.request()
+        val apiKey = BuildConfig.RAWG_API_KEY.trim()
+        val updatedUrl = if (apiKey.isNotEmpty()) {
+            originalRequest.url.newBuilder()
+                .addQueryParameter("key", apiKey)
+                .build()
+        } else {
+            originalRequest.url
+        }
+
+        val updatedRequest = originalRequest.newBuilder()
+            .url(updatedUrl)
+            .header("Accept", "application/json")
+            .build()
+
+        chain.proceed(updatedRequest)
+    }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
-    }
-
-    private val rawgOkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .build()
-
-    val rawgApiService: RawgApiService by lazy {
-        Retrofit.Builder()
-            .baseUrl(RAWG_BASE_URL)
-            .client(rawgOkHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(RawgApiService::class.java)
-    }
-
-    @Volatile
-    private var backendRetrofit: Retrofit? = null
-
-    fun getBackendRetrofit(context: Context): Retrofit {
-        return backendRetrofit ?: synchronized(this) {
-            backendRetrofit ?: buildBackendRetrofit(context.applicationContext).also {
-                backendRetrofit = it
-            }
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BASIC
+        } else {
+            HttpLoggingInterceptor.Level.NONE
         }
     }
 
-    private fun buildBackendRetrofit(appContext: Context): Retrofit {
-        val tokenManager = TokenManager(appContext)
-
-        // Klien khusus tanpa Authenticator untuk endpoint /auth/refresh
-        val plainClient = OkHttpClient.Builder()
+    private val rawgOkHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(rawgApiKeyInterceptor)
             .addInterceptor(loggingInterceptor)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
+    }
 
-        val refreshService = Retrofit.Builder()
-            .baseUrl(BACKEND_BASE_URL)
-            .client(plainClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(AuthApiService::class.java)
-
-        val authenticatedClient = OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(tokenManager))
-            .authenticator(TokenAuthenticator(tokenManager, refreshService))
-            .addInterceptor(loggingInterceptor)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .build()
-
-        return Retrofit.Builder()
-            .baseUrl(BACKEND_BASE_URL)
-            .client(authenticatedClient)
+    private val rawgRetrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(BuildConfig.RAWG_BASE_URL)
+            .client(rawgOkHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
 
-    fun getAuthApiService(context: Context): AuthApiService {
-        return getBackendRetrofit(context).create(AuthApiService::class.java)
+    val rawgApiService: RawgApiService by lazy {
+        rawgRetrofit.create(RawgApiService::class.java)
     }
+
+    fun createBackendApiService(
+        sessionManager: SessionManager = SessionManager.getInstance()
+    ): BackendApiService {
+        val backendClient = createBackendClient(sessionManager)
+
+        return createBackendRetrofit(backendClient)
+            .create(BackendApiService::class.java)
+    }
+
+    fun createCollectionApiService(
+        sessionManager: SessionManager = SessionManager.getInstance()
+    ): CollectionApiService = createBackendRetrofit(createBackendClient(sessionManager))
+        .create(CollectionApiService::class.java)
+
+    fun createReviewApiService(
+        sessionManager: SessionManager = SessionManager.getInstance()
+    ): ReviewApiService = createBackendRetrofit(createBackendClient(sessionManager))
+        .create(ReviewApiService::class.java)
+
+    private fun createBackendClient(sessionManager: SessionManager): OkHttpClient = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(sessionManager))
+            .authenticator(TokenAuthenticator(sessionManager))
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(8L, TimeUnit.SECONDS)
+            .readTimeout(10L, TimeUnit.SECONDS)
+            .writeTimeout(10L, TimeUnit.SECONDS)
+            .build()
+
+    private fun createBackendRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
+            .baseUrl(BuildConfig.BACKEND_BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
 }

@@ -1,98 +1,131 @@
 package com.example.gamevault.ui.auth
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.gamevault.core.local.TokenManager
-import com.example.gamevault.core.local.UserSession
+import com.example.gamevault.core.auth.SessionManager
+import com.example.gamevault.core.auth.UserSession
 import com.example.gamevault.core.network.RetrofitClient
-import com.example.gamevault.data.repository.AuthRepository
+import com.example.gamevault.data.auth.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AuthUiState(
+    val session: UserSession? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val successMessage: String? = null,
-    val isRegisterSuccess: Boolean = false
+    val infoMessage: String? = null
 )
 
-class AuthViewModel(application: Application) : AndroidViewModel(application) {
-    private val tokenManager = TokenManager(application)
-    private val repository = AuthRepository(
-        authApiService = RetrofitClient.getAuthApiService(application),
-        tokenManager = tokenManager
-    )
+class AuthViewModel(
+    private val repository: AuthRepository,
+    private val sessionManager: SessionManager
+) : ViewModel() {
 
-    val sessionState: StateFlow<UserSession> = repository.sessionFlow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = UserSession()
-    )
-
-    private val _uiState = MutableStateFlow(AuthUiState())
+    private val _uiState = MutableStateFlow(AuthUiState(session = sessionManager.currentSession))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun login(email: String, password: String) {
-        if (email.isBlank() || password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Email dan kata sandi wajib diisi.") }
-            return
-        }
+    init {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            repository.login(email, password)
-                .onSuccess { user ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            successMessage = "Selamat datang, ${user.gamerTag} (${user.role})"
-                        )
-                    }
-                }
-                .onFailure { err ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
-                }
+            sessionManager.sessionFlow.collect { activeSession ->
+                _uiState.update { it.copy(session = activeSession) }
+            }
         }
     }
 
-    fun register(namaLengkap: String, email: String, gamerTag: String, password: String) {
-        if (namaLengkap.isBlank() || email.isBlank() || gamerTag.isBlank() || password.length < 6) {
-            _uiState.update {
-                it.copy(errorMessage = "Lengkapi semua kolom dan pastikan kata sandi minimal 6 karakter.")
-            }
-            return
-        }
+    fun login(email: String, password: String, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null, isRegisterSuccess = false) }
-            repository.register(namaLengkap, email, gamerTag, password)
-                .onSuccess {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
+            repository.login(email, password).fold(
+                onSuccess = { session ->
+                    _uiState.update {
+                        it.copy(
+                            session = session,
+                            isLoading = false,
+                            errorMessage = null,
+                            infoMessage = "Selamat datang kembali, ${session.gamerTag} (${session.role})"
+                        )
+                    }
+                    onSuccess()
+                },
+                onFailure = { err ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isRegisterSuccess = true,
-                            successMessage = "Registrasi berhasil! Silakan masuk."
+                            errorMessage = err.message ?: "Gagal melakukan autentikasi."
                         )
                     }
                 }
-                .onFailure { err ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = err.message) }
+            )
+        }
+    }
+
+    fun register(
+        namaLengkap: String,
+        gamerTag: String,
+        email: String,
+        password: String,
+        onSuccess: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
+            repository.register(namaLengkap, gamerTag, email, password).fold(
+                onSuccess = { session ->
+                    _uiState.update {
+                        it.copy(
+                            session = session,
+                            isLoading = false,
+                            errorMessage = null,
+                            infoMessage = "Akun ${session.gamerTag} (${session.role}) berhasil dibuat."
+                        )
+                    }
+                    onSuccess()
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = err.message ?: "Gagal mendaftarkan akun."
+                        )
+                    }
                 }
+            )
         }
     }
 
     fun logout() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
             repository.logout()
-            _uiState.value = AuthUiState()
+            _uiState.update {
+                AuthUiState(
+                    session = null,
+                    isLoading = false,
+                    infoMessage = "Sesi JWT telah diakhiri."
+                )
+            }
         }
     }
 
     fun clearMessages() {
-        _uiState.update { it.copy(errorMessage = null, successMessage = null, isRegisterSuccess = false) }
+        _uiState.update { it.copy(errorMessage = null, infoMessage = null) }
+    }
+
+    companion object {
+        fun factory(
+            sessionManager: SessionManager = SessionManager.getInstance()
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                val repo = AuthRepository(
+                    apiService = RetrofitClient.createBackendApiService(sessionManager),
+                    sessionManager = sessionManager
+                )
+                return AuthViewModel(repo, sessionManager) as T
+            }
+        }
     }
 }

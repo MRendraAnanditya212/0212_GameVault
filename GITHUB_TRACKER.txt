@@ -1,0 +1,25 @@
+STATUS SAAT INI: Week 13 (Digabung / Dilompat: Modul Curated Collections & Community Reviews) — Target Selesai Akhir: Week 14 (20 Des 2026)
+TOTAL COMMIT TERCAPAI: 40 / 30 (Target minimum terlampaui)
+REPOSITORI: https://github.com/MRendraAnanditya212/0212_GameVault.git
+
+LOG & TARGET COMMIT PER MINGGU:
+- [WEEK 10 — Inisialisasi Lingkungan & RAWG Public API]
+  - 1a752ef: chore: initialize Proj_GameVault with Jetpack Compose & Material 3 theme
+  - 9bdaea6: feat(nav): configure Screen routes and GameVaultNavGraph
+  - aaa6d08: feat(network): setup RetrofitClient, RawgApiService, and RawgGameRepository
+  - 0a13c8b: feat(explore): create ExploreUiState, ExploreViewModel, and ExploreGamesScreen
+  - 58d56f8: test: add ExploreViewModelTest for mapping and state flow
+
+- [WEEK 11 — Manajemen Sesi DataStore, Interceptor JWT, & Autentikasi Backend]
+  - 787fc95: feat(auth): add TokenManager and UserSession with DataStore Preferences
+  - a1ef8be: feat(network): implement AuthInterceptor and TokenAuthenticator for JWT
+  - ee0ed05: feat(auth): implement AuthRepository, AuthViewModel, LoginScreen, and RegisterScreen
+  - 849571f: feat(detail): implement GameDetailViewModel, GameDetailScreen, and multi-filter Explore
+
+- [WEEK 12-13 — Modul Curated Collections, Community Game Reviews & Integrasi RBAC (Digabung / Dilompat)]
+  - 2662f55: fix(deps): add datastore preferences dependency and fix TokenManager session
+  - 0e6db30: feat(auth): add SessionManager, AuthApiService, and RBAC AuthScreens
+  - a047c26: feat(collections): implement Curated Collections REST API repository and UI screen
+  - f5f36ab: feat(reviews): implement Community Game Reviews REST API repository and UI screen
+  - c143bb0: feat(nav): integrate Collections, Reviews, and responsive Detail screen into NavGraph
+  - c113bf4: docs: update README.md and GITHUB_TRACKER.txt with Week 12-13 progress

@@ -35,12 +35,14 @@
 
 ---
 
-## Fitur yang Sudah Tersedia (Week 10)
+## Fitur yang Sudah Tersedia (Week 14)
 
 - **Dark Gaming Material 3 Theme:** Palet Obsidian Dark (`#0B0E14`), Electric Cyan (`#00E5FF`), Cyber Violet (`#8B5CF6`), tipografi terstruktur, dan badge warna Metacritic (High/Mid/Low).
 - **Compose Navigation Graph:** Routing terpusat via `Screen` sealed class (`Explore`, `Collections`, `Wishlist`, `Profile`, `GameDetail/{gameId}`, `Login`, `Register`, `ExportHistory`) lengkap dengan bottom navigation bar.
 - **Fondasi Koneksi RAWG Public API:** `RetrofitClient` dengan API Key interceptor (`BuildConfig.RAWG_API_KEY`), logging interceptor, `RawgApiService`, DTO & Domain mappers (`GameModel.kt`), dan `RawgGameRepository` dengan penanganan error jaringan/HTTP.
 - **Explore Games (MVVM):** `ExploreViewModel` + `ExploreGamesScreen` dengan pencarian ter-debounce, filter kategori (`Popular`, `Top Rated`, `Latest`), grid responsif (`LazyVerticalGrid` dengan `GridCells.Adaptive`), Coil cover image loading, pagination (`Muat Lebih Banyak`), serta state Loading/Empty/Error.
+- **Curated Collections & Reviews (Backend REST API):** Pengelolaan koleksi terkurasi (`CollectionRepository`, `CollectionsScreen`) dan ulasan komunitas (`ReviewRepository`, `ReviewsScreen`) berbasis PostgreSQL & JWT RBAC.
+- **Wishlist / Backlog & Local Storage Export (Week 14):** Integrasi wishlist pengguna (`WishlistRepository`, `WishlistViewModel`, `WishlistScreen`) dengan backend REST API serta ekspor laporan wishlist ke penyimpanan file lokal (`WishlistReportManager`, `ExportHistoryScreen`).
 - **Unit Testing:** Pengujian mapper `GameDto.toDomain()` dan perilaku reactive `ExploreViewModel` (`ExploreViewModelTest.kt`).
 
 ---
@@ -81,6 +83,12 @@ Berikut adalah linimasa pengembangan proyek GameVault yang direkonstruksi secara
 * **Modul Community Game Reviews Backend REST API** ( `f5f36ab` ): Pembuatan `ReviewRepository`, `ReviewViewModel`, dan `ReviewsScreen` untuk posting, edit, hapus ulasan komunitas, serta kalkulasi rata-rata rating game.
 * **Integrasi Navigasi & Polishing UI Responsif** ( `c143bb0` ): Integrasi layar `CollectionsScreen`, `ReviewsScreen`, dan `GameDetailScreen` ke dalam `GameVaultNavGraph` serta pembersihan kelas/metode duplikat.
 * **Dokumentasi Proyek & Tracker Git** ( `c113bf4` ): Pembaruan `README.md` dan pemodelan `GITHUB_TRACKER.txt` untuk pencatatan progres mingguan git commit.
+
+### 🗓️ Minggu 14 (17 Desember 2026) — *Finalization & Release*
+* **Modul Wishlist & Backlog REST API**: Pembuatan `WishlistRepository`, `WishlistViewModel`, dan `WishlistScreen` untuk manajemen game impian pengguna yang tersinkronisasi dengan backend PostgreSQL (`user_wishlists`).
+* **Local Storage & Ekspor Laporan**: Pembuatan `WishlistReportManager` dan `ExportHistoryScreen` untuk ekspor riwayat wishlist pengguna ke format file lokal (.txt/.csv) dengan manajemen riwayat file.
+* **Fix Dependensi DataStore Preferences**: Pembenahan dependensi DataStore Preferences pada `app/build.gradle.kts` dan penanganan token manajemen sesi.
+* **Polishing Navigasi & UI Material 3 Theme**: Penyempurnaan rute navigasi `GameVaultNavGraph`, skema warna Dark Gaming Theme (`Theme.kt`, `Color.kt`), serta tombol ekspor laporan pada layar Wishlist & Profile.
 
 
 ## Struktur Direktori Utama (`app/`)

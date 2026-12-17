@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -161,7 +162,8 @@ class GameDetailViewModel(
 fun GameDetailScreen(
     viewModel: GameDetailViewModel,
     onNavigateBack: () -> Unit,
-    onOpenReviews: (Int, String) -> Unit = { _, _ -> }
+    onOpenReviews: (Int, String) -> Unit = { _, _ -> },
+    onSaveWishlist: (GameDetail) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var fullscreenScreenshot by remember { mutableStateOf<GameScreenshot?>(null) }
@@ -290,8 +292,13 @@ fun GameDetailScreen(
                     }
 
                     Column(modifier = Modifier.padding(16.dp)) {
-                        OutlinedButton(onClick = { onOpenReviews(game.id, game.name) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Baca atau tulis ulasan")
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { onSaveWishlist(game) }, modifier = Modifier.weight(1f)) {
+                                Text("Simpan Wishlist")
+                            }
+                            OutlinedButton(onClick = { onOpenReviews(game.id, game.name) }, modifier = Modifier.weight(1f)) {
+                                Text("Tulis Ulasan")
+                            }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         // Genre & Platform chips

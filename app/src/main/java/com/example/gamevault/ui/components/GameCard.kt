@@ -1,7 +1,6 @@
 package com.example.gamevault.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -28,8 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +40,6 @@ import com.example.gamevault.ui.theme.MetacriticHigh
 import com.example.gamevault.ui.theme.MetacriticLow
 import com.example.gamevault.ui.theme.MetacriticMid
 import com.example.gamevault.ui.theme.RatingGold
-import com.example.gamevault.ui.theme.VaultObsidian
 import java.util.Locale
 
 @Composable
@@ -91,20 +88,6 @@ fun GameCard(
                         )
                     }
                 }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    Color.Transparent,
-                                    VaultObsidian.copy(alpha = 0.85f)
-                                )
-                            )
-                        )
-                )
 
                 game.metacriticScore?.let { score ->
                     MetacriticBadge(
@@ -192,7 +175,7 @@ fun MetacriticBadge(
 
     Surface(
         modifier = modifier.clip(RoundedCornerShape(8.dp)),
-        color = VaultObsidian.copy(alpha = 0.88f),
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.25.dp, badgeColor),
         shape = RoundedCornerShape(8.dp)
     ) {
@@ -212,7 +195,7 @@ fun RatingPill(
 ) {
     Surface(
         modifier = modifier,
-        color = VaultObsidian.copy(alpha = 0.84f),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(8.dp)
     ) {
         Row(

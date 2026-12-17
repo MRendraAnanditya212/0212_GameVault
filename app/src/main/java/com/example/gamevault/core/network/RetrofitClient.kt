@@ -7,6 +7,7 @@ import com.example.gamevault.core.auth.TokenAuthenticator
 import com.example.gamevault.data.auth.BackendApiService
 import com.example.gamevault.data.collection.CollectionApiService
 import com.example.gamevault.data.review.ReviewApiService
+import com.example.gamevault.data.wishlist.WishlistApiService
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -85,6 +86,11 @@ object RetrofitClient {
         sessionManager: SessionManager = SessionManager.getInstance()
     ): ReviewApiService = createBackendRetrofit(createBackendClient(sessionManager))
         .create(ReviewApiService::class.java)
+
+    fun createWishlistApiService(
+        sessionManager: SessionManager = SessionManager.getInstance()
+    ): WishlistApiService = createBackendRetrofit(createBackendClient(sessionManager))
+        .create(WishlistApiService::class.java)
 
     private fun createBackendClient(sessionManager: SessionManager): OkHttpClient = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(sessionManager))

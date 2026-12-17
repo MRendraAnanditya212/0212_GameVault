@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -45,6 +46,9 @@ import com.example.gamevault.ui.collection.CollectionViewModel
 import com.example.gamevault.ui.collection.CollectionsScreen
 import com.example.gamevault.ui.review.ReviewViewModel
 import com.example.gamevault.ui.review.ReviewsScreen
+import com.example.gamevault.ui.wishlist.WishlistViewModel
+import com.example.gamevault.ui.wishlist.WishlistScreen
+import com.example.gamevault.ui.wishlist.ExportHistoryScreen
 import com.example.gamevault.ui.explore.ExploreGamesScreen
 import com.example.gamevault.ui.explore.ExploreViewModel
 
@@ -55,7 +59,7 @@ fun GameVaultNavGraph(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val topLevelRoutes = gameVaultBottomNavItems.map { it.screen.route }.toSet()
-    val showBottomBar = currentDestination?.route in topLevelRoutes
+    val showBottomBar = currentDestination?.route in topLevelRoutes || currentDestination?.route == Screen.WishlistAdd.route
 
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory())
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
@@ -69,7 +73,7 @@ fun GameVaultNavGraph(
                     tonalElevation = 0.dp
                 ) {
                     gameVaultBottomNavItems.forEach { item ->
-                        val selected = currentDestination?.hierarchy?.any {
+                        val selected = currentDestination?.route == Screen.WishlistAdd.route && item.screen == Screen.Wishlist || currentDestination?.hierarchy?.any {
                             it.route == item.screen.route
                         } == true
 
@@ -132,18 +136,17 @@ fun GameVaultNavGraph(
             }
 
             composable(Screen.Wishlist.route) {
-                val activeTag = authState.session?.gamerTag ?: "Guest"
-                ModulePlaceholderScreen(
-                    title = "Gamer Wishlist ($activeTag)",
-                    subtitle = "Backlog prioritas & ekspor laporan koleksi lokal (.txt/.pdf) dijadwalkan pada Week 14."
-                )
+                val context = LocalContext.current.applicationContext
+                val wishlistViewModel: WishlistViewModel = viewModel(factory = WishlistViewModel.factory(context))
+                WishlistScreen(wishlistViewModel, onOpenHistory = { navController.navigate(Screen.ExportHistory.route) })
             }
 
             composable(Screen.Profile.route) {
                 ProfileAuthGatewayScreen(
                     authViewModel = authViewModel,
                     onNavigateToLogin = { navController.navigate(Screen.Login.route) },
-                    onNavigateToRegister = { navController.navigate(Screen.Register.route) }
+                    onNavigateToRegister = { navController.navigate(Screen.Register.route) },
+                    onOpenReportHistory = { navController.navigate(Screen.ExportHistory.route) }
                 )
             }
 
@@ -185,24 +188,70 @@ fun GameVaultNavGraph(
                 GameDetailScreen(
                     viewModel = detailViewModel,
                     onNavigateBack = { navController.popBackStack() },
-                    onOpenReviews = { id, title -> navController.navigate(Screen.Reviews.createRoute(id, title)) }
+                    onOpenReviews = { id, title -> navController.navigate(Screen.GameReviews.createRoute(id, title)) },
+                    onSaveWishlist = { game ->
+                        navController.navigate(Screen.WishlistAdd.createRoute(game.id, game.name, game.coverImageUrl, game.releasedDate, game.metacriticScore))
+                    }
                 )
             }
 
             composable(
-                route = Screen.Reviews.route,
+                route = Screen.Reviews.route
+            ) {
+                val reviewViewModel: ReviewViewModel = viewModel(
+                    key = "reviews_all",
+                    factory = ReviewViewModel.factory(null, SessionManager.getInstance())
+                )
+                ReviewsScreen(reviewViewModel)
+            }
+
+            composable(
+                route = Screen.GameReviews.route,
                 arguments = listOf(
-                    navArgument(Screen.Reviews.ARG_GAME_ID) { type = NavType.IntType },
-                    navArgument(Screen.Reviews.ARG_GAME_TITLE) { type = NavType.StringType; defaultValue = "" }
+                    navArgument(Screen.GameReviews.ARG_GAME_ID) { type = NavType.IntType },
+                    navArgument(Screen.GameReviews.ARG_GAME_TITLE) { type = NavType.StringType; defaultValue = "" }
                 )
             ) { backStackEntry ->
-                val gameId = backStackEntry.arguments?.getInt(Screen.Reviews.ARG_GAME_ID)
-                val gameTitle = backStackEntry.arguments?.getString(Screen.Reviews.ARG_GAME_TITLE).orEmpty()
+                val gameId = backStackEntry.arguments?.getInt(Screen.GameReviews.ARG_GAME_ID)
+                val gameTitle = backStackEntry.arguments?.getString(Screen.GameReviews.ARG_GAME_TITLE).orEmpty()
                 val reviewViewModel: ReviewViewModel = viewModel(
                     key = "reviews_${gameId ?: "all"}",
                     factory = ReviewViewModel.factory(gameId, SessionManager.getInstance())
                 )
                 ReviewsScreen(reviewViewModel, gameId, gameTitle, onNavigateBack = { navController.popBackStack() })
+            }
+
+            composable(
+                route = Screen.WishlistAdd.route,
+                arguments = listOf(
+                    navArgument(Screen.WishlistAdd.ARG_GAME_ID) { type = NavType.IntType },
+                    navArgument(Screen.WishlistAdd.ARG_GAME_TITLE) { type = NavType.StringType; defaultValue = "" },
+                    navArgument(Screen.WishlistAdd.ARG_COVER_IMAGE) { type = NavType.StringType; defaultValue = "" },
+                    navArgument(Screen.WishlistAdd.ARG_RELEASED_DATE) { type = NavType.StringType; defaultValue = "" },
+                    navArgument(Screen.WishlistAdd.ARG_METACRITIC_SCORE) { type = NavType.IntType; defaultValue = -1 }
+                )
+            ) { backStackEntry ->
+                val context = LocalContext.current.applicationContext
+                val wishlistViewModel: WishlistViewModel = viewModel(
+                    key = "wishlist_add_${backStackEntry.arguments?.getInt(Screen.WishlistAdd.ARG_GAME_ID)}",
+                    factory = WishlistViewModel.factory(context)
+                )
+                WishlistScreen(
+                    viewModel = wishlistViewModel,
+                    onOpenHistory = { navController.navigate(Screen.ExportHistory.route) },
+                    initialGameId = backStackEntry.arguments?.getInt(Screen.WishlistAdd.ARG_GAME_ID),
+                    initialGameTitle = backStackEntry.arguments?.getString(Screen.WishlistAdd.ARG_GAME_TITLE).orEmpty(),
+                    initialCover = backStackEntry.arguments?.getString(Screen.WishlistAdd.ARG_COVER_IMAGE).orEmpty(),
+                    initialReleasedDate = backStackEntry.arguments?.getString(Screen.WishlistAdd.ARG_RELEASED_DATE).orEmpty(),
+                    initialMetacriticScore = backStackEntry.arguments?.getInt(Screen.WishlistAdd.ARG_METACRITIC_SCORE)?.takeIf { it >= 0 },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Screen.ExportHistory.route) {
+                val context = LocalContext.current.applicationContext
+                val reportViewModel: WishlistViewModel = viewModel(factory = WishlistViewModel.factory(context))
+                ExportHistoryScreen(reportViewModel, onBack = { navController.popBackStack() })
             }
         }
     }

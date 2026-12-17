@@ -21,10 +21,12 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,15 +50,15 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gamevault.core.auth.UserSession
-import com.example.gamevault.ui.theme.CyberViolet
 import com.example.gamevault.ui.theme.MetacriticHigh
-import com.example.gamevault.ui.theme.NeonCyan
+import com.example.gamevault.ui.theme.TacticalTeal
 
 @Composable
 fun ProfileAuthGatewayScreen(
     authViewModel: AuthViewModel,
     onNavigateToLogin: () -> Unit,
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    onOpenReportHistory: () -> Unit = {}
 ) {
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val session = uiState.session
@@ -71,7 +73,8 @@ fun ProfileAuthGatewayScreen(
         ProfileScreen(
             session = session,
             onLogout = authViewModel::logout,
-            onSwitchAccount = onNavigateToLogin
+            onSwitchAccount = onNavigateToLogin,
+            onOpenReportHistory = onOpenReportHistory
         )
     }
 }
@@ -364,9 +367,11 @@ fun RegisterScreen(
 fun ProfileScreen(
     session: UserSession,
     onLogout: () -> Unit,
-    onSwitchAccount: () -> Unit = {}
+    onSwitchAccount: () -> Unit = {},
+    onOpenReportHistory: () -> Unit = {}
 ) {
-    val badgeColor = if (session.isAdmin) CyberViolet else NeonCyan
+    val badgeColor = TacticalTeal
+    var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -494,10 +499,17 @@ fun ProfileScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(onClick = onOpenReportHistory, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Riwayat Laporan PDF Lokal")
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = onLogout,
+                onClick = { showLogoutConfirmation = true },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError
@@ -512,5 +524,20 @@ fun ProfileScreen(
                 Text("Logout & Cabut Refresh Token", style = MaterialTheme.typography.labelLarge)
             }
         }
+    }
+
+    if (showLogoutConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showLogoutConfirmation = false },
+            title = { Text("Logout dari GameVault?") },
+            text = { Text("Sesi akun dan refresh token akan dicabut dari perangkat ini.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLogoutConfirmation = false
+                    onLogout()
+                }) { Text("Logout", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { showLogoutConfirmation = false }) { Text("Batal") } }
+        )
     }
 }

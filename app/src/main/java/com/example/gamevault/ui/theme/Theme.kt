@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val GameVaultDarkColorScheme = darkColorScheme(
     primary = NeonCyan,
@@ -38,25 +39,36 @@ private val GameVaultDarkColorScheme = darkColorScheme(
 )
 
 private val GameVaultLightColorScheme = lightColorScheme(
-    primary = NeonCyanDark,
+    primary = TacticalTeal,
     onPrimary = LightSurface,
-    primaryContainer = OnNeonCyanContainer,
-    onPrimaryContainer = OnNeonCyan,
-    secondary = CyberViolet,
+    primaryContainer = Color(0xFFCCFBF1),
+    onPrimaryContainer = Color(0xFF134E4A),
+    secondary = Color(0xFF0F172A),
     onSecondary = LightSurface,
+    secondaryContainer = LightChip,
+    onSecondaryContainer = LightTextPrimary,
+    tertiary = PriorityMedium,
+    onTertiary = LightSurface,
     background = LightBackground,
     onBackground = LightTextPrimary,
     surface = LightSurface,
     onSurface = LightTextPrimary,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightTextSecondary,
-    error = CrimsonError,
+    surfaceContainerLowest = LightSurface,
+    surfaceContainerLow = LightSurface,
+    surfaceContainer = LightSurfaceVariant,
+    surfaceContainerHigh = LightChip,
+    surfaceContainerHighest = LightChip,
+    outline = Color(0xFFCBD5E1),
+    outlineVariant = Color(0xFFE2E8F0),
+    error = PriorityHigh,
     onError = LightSurface
 )
 
 @Composable
 fun GameVaultTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) {

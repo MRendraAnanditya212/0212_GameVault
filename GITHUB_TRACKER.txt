@@ -1,5 +1,5 @@
-STATUS SAAT INI: Week 13 (Digabung / Dilompat: Modul Curated Collections & Community Reviews) — Target Selesai Akhir: Week 14 (20 Des 2026)
-TOTAL COMMIT TERCAPAI: 40 / 30 (Target minimum terlampaui)
+STATUS SAAT INI: Week 14 (Finalization: Modul Wishlist, Local Storage Report Export & UI Polishing) — Completed
+TOTAL COMMIT TERCAPAI: 42 / 30 (Target minimum terlampaui)
 REPOSITORI: https://github.com/MRendraAnanditya212/0212_GameVault.git
 
 LOG & TARGET COMMIT PER MINGGU:
@@ -23,3 +23,9 @@ LOG & TARGET COMMIT PER MINGGU:
   - f5f36ab: feat(reviews): implement Community Game Reviews REST API repository and UI screen
   - c143bb0: feat(nav): integrate Collections, Reviews, and responsive Detail screen into NavGraph
   - c113bf4: docs: update README.md and GITHUB_TRACKER.txt with Week 12-13 progress
+
+- [WEEK 14 — Modul Wishlist, Local Storage Report Export & Polishing UI]
+  - feat(wishlist): implement WishlistRepository, WishlistViewModel, and WishlistScreen
+  - feat(storage): implement WishlistReportManager and ExportHistoryScreen for local file export
+  - fix(deps): resolve datastore preferences dependency in app build.gradle.kts
+  - docs: update README.md and GITHUB_TRACKER.txt with Week 14 progress
